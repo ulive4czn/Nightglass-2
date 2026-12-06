@@ -1,7 +1,7 @@
 {
-  "name": "nightglass-private-browser",
+  "name": "nightglass-browser",
   "version": "1.0.0",
-  "description": "A privacy-minded desktop browser starter for Windows",
+  "description": "A regular desktop web browser for Windows",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -16,7 +16,16 @@
     "appId": "com.nightglass.browser",
     "productName": "Nightglass Browser",
     "asar": true,
-    "files": ["main.js", "preload.js", "app/**/*", "package.json"],
-    "win": { "target": ["portable"] }
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
   }
 }
