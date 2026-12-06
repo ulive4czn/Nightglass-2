@@ -125,7 +125,7 @@ function activateTab(id) {
   const previous = tabs.find(t => t.id === activeTabId);
   if (previous && previous !== next) win.contentView.removeChildView(previous.view);
   activeTabId = id;
-  if (!win.contentView.children.includes(next.view)) win.contentView.addChildView(next.view);
+  if (!win.contentView.getChildViews().includes(next.view)) win.contentView.addChildView(next.view);
   setViewBounds();
   scheduleSave();
   sendState();
@@ -134,7 +134,7 @@ function closeTab(id) {
   const index = tabs.findIndex(t => t.id === id);
   if (index < 0) return;
   const [tab] = tabs.splice(index, 1);
-  if (win && !win.isDestroyed() && win.contentView.children.includes(tab.view)) win.contentView.removeChildView(tab.view);
+  if (win && !win.isDestroyed() && win.contentView.getChildViews().includes(tab.view)) win.contentView.removeChildView(tab.view);
   tab.view.webContents.close();
   if (!tabs.length) createTab();
   else if (activeTabId === id) activateTab(tabs[Math.max(0, index - 1)].id);
