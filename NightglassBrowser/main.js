@@ -137,6 +137,7 @@ function activateTab(id) {
   if (previous && previous !== next) win.contentView.removeChildView(previous.view);
   activeTabId = id;
   if (!win.contentView.getChildViews().includes(next.view)) win.contentView.addChildView(next.view);
+  next.view.setVisible(true);
   setViewBounds();
   scheduleSave();
   sendState();
@@ -159,6 +160,16 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  win.webContents.once('did-finish-load', () => {
+    const restored = profile.lastTabs.filter(url => /^https?:\/\//i.test(url)).slice(0, 12);
+    if (restored.length) {
+      restored.forEach(url => createTab(url));
+      const activeUrl = profile.activeUrl;
+      const active = tabs.find(t => t.view.webContents.getURL() === activeUrl);
+      if (active) activateTab(active.id);
+    } else createTab();
+    setViewBounds();
+  });
   win.on('resize', setViewBounds);
   win.on('close', saveProfile);
   win.on('closed', () => { win = null; });
@@ -187,13 +198,6 @@ app.whenReady().then(() => {
     }).then(result => callback(result.response === 0)).catch(() => callback(false));
   });
   createWindow();
-  const restored = profile.lastTabs.filter(url => /^https?:\/\//i.test(url)).slice(0, 12);
-  if (restored.length) {
-    restored.forEach(url => createTab(url));
-    const activeUrl = profile.activeUrl;
-    const active = tabs.find(t => t.view.webContents.getURL() === activeUrl);
-    if (active) activateTab(active.id);
-  } else createTab();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) { createWindow(); createTab(); }
   });
