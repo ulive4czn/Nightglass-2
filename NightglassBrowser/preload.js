@@ -1,5 +1,4 @@
 const { contextBridge, ipcRenderer } = require('electron');
-
 contextBridge.exposeInMainWorld('nightglass', {
   newTab: url => ipcRenderer.invoke('browser:new-tab', url),
   activateTab: id => ipcRenderer.invoke('browser:activate-tab', id),
@@ -9,6 +8,10 @@ contextBridge.exposeInMainWorld('nightglass', {
   forward: () => ipcRenderer.invoke('browser:forward'),
   reload: () => ipcRenderer.invoke('browser:reload'),
   home: () => ipcRenderer.invoke('browser:home'),
-  clearSession: () => ipcRenderer.invoke('browser:clear-session'),
+  bookmark: () => ipcRenderer.invoke('browser:bookmark'),
+  openBookmark: url => ipcRenderer.invoke('browser:open-bookmark', url),
+  getHistory: () => ipcRenderer.invoke('browser:get-history'),
+  clearHistory: () => ipcRenderer.invoke('browser:clear-history'),
+  clearData: () => ipcRenderer.invoke('browser:clear-data'),
   onState: callback => ipcRenderer.on('browser:state', (_event, state) => callback(state))
 });
