@@ -46,7 +46,7 @@ function normalizeAddress(input) {
   if (/^https?:\/\//i.test(value)) return value;
   if (/^(localhost|127\.0\.0\.1)(:\d+)?([/?#].*)?$/i.test(value)) return 'http://' + value;
   if (/^[^\s]+\.[^\s]+$/.test(value) && !value.includes(' ')) return 'https://' + value;
-  return 'https://duckduckgo.com/search?q=' + encodeURIComponent(value);
+  return 'https://duckduckgo.com/?q=' + encodeURIComponent(value);
 }
 function publicState() {
   const current = tabs.find(t => t.id === activeTabId);
@@ -106,7 +106,7 @@ function attachTabEvents(tab) {
       dialog.showMessageBox(win, {
         type: 'warning', buttons: ['OK'], title: 'Page could not load',
         message: 'Nightglass could not open this page.',
-        detail: `${errorDescription} (${errorCode})\\n${validatedURL}`
+        detail: `${errorDescription} (${errorCode})\n${validatedURL}`
       }).catch(() => {});
     }
   });
