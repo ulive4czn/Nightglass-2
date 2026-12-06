@@ -7,7 +7,7 @@ let browserSession;
 let tabs = [];
 let activeTabId = null;
 let nextTabId = 1;
-let profile = { history: [], bookmarks: [], lastTabs: [], settings: { homePage: 'https://www.google.com/' } };
+let profile = { history: [], bookmarks: [], lastTabs: [], settings: { homePage: 'https://duckduckgo.com/' } };
 let profileFile;
 let saveTimer;
 
@@ -19,7 +19,7 @@ function readProfile() {
       history: Array.isArray(saved.history) ? saved.history : [],
       bookmarks: Array.isArray(saved.bookmarks) ? saved.bookmarks : [],
       lastTabs: Array.isArray(saved.lastTabs) ? saved.lastTabs : [],
-      settings: { homePage: 'https://www.google.com/', ...(saved.settings || {}) }
+      settings: { homePage: 'https://duckduckgo.com/', ...(saved.settings || {}) }
     };
   } catch {}
 }
@@ -46,7 +46,7 @@ function normalizeAddress(input) {
   if (/^https?:\/\//i.test(value)) return value;
   if (/^(localhost|127\.0\.0\.1)(:\d+)?([/?#].*)?$/i.test(value)) return 'http://' + value;
   if (/^[^\s]+\.[^\s]+$/.test(value) && !value.includes(' ')) return 'https://' + value;
-  return 'https://www.google.com/search?q=' + encodeURIComponent(value);
+  return 'https://duckduckgo.com/search?q=' + encodeURIComponent(value);
 }
 function publicState() {
   const current = tabs.find(t => t.id === activeTabId);
@@ -77,7 +77,7 @@ function setViewBounds() {
   if (!win) return;
   const [width, height] = win.getContentSize();
   const active = tabs.find(t => t.id === activeTabId);
-  if (active) active.view.setBounds({ x: 0, y: 154, width, height: Math.max(0, height - 154) });
+  if (active) active.view.setBounds({ x: 0, y: 130, width, height: Math.max(0, height - 130) });
 }
 function rememberVisit(url, title) {
   if (!/^https?:\/\//i.test(url)) return;
@@ -99,6 +99,17 @@ function attachTabEvents(tab) {
   });
   wc.on('did-navigate-in-page', scheduleSave);
   wc.on('did-stop-loading', () => { scheduleSave(); sendState(); });
+  wc.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+    if (!isMainFrame || errorCode === -3) return;
+    console.error('Nightglass navigation failed:', errorCode, errorDescription, validatedURL);
+    if (win && !win.isDestroyed()) {
+      dialog.showMessageBox(win, {
+        type: 'warning', buttons: ['OK'], title: 'Page could not load',
+        message: 'Nightglass could not open this page.',
+        detail: `${errorDescription} (${errorCode})\\n${validatedURL}`
+      }).catch(() => {});
+    }
+  });
   wc.on('did-start-loading', sendState);
   wc.on('page-title-updated', sendState);
   wc.on('render-process-gone', sendState);
